@@ -10,7 +10,7 @@ parties:
   identifierScope: pairwise   # public permitted for first contact
 outcome: A MyTerms agreement chosen by the entity from the person's acceptable set, signed by both, held by both.
 proof: { request: required, response: required, rationale: "Both documents are retained and relied on beyond the consumer (framework §4.7.2); the response is outcome evidence." }
-errors: [noAcceptableAgreement, agreementHashMismatch, unknownCode, invalidOfferSignature, unknownScope, unknownAgreement]
+errors: [noAcceptableAgreement, agreementHashMismatch, untrustedRoster, unknownCode, invalidOfferSignature, unknownScope, unknownAgreement]
 jsonLdContext: none
 bearer: false
 sideEffects: { level: mutating, rationale: "Creates an agreement and, with replaces, terminates the one it supersedes. Recoverable by terminate." }
@@ -74,7 +74,8 @@ A MyTerms agreement between a person (first party) and an entity (second party).
 | Code | Meaning | `retryable` | `details` |
 |---|---|---|---|
 | `noAcceptableAgreement` | No offer meets the entity's requirements | false | The entity's offerings for this scope (as in `myterms/offerings`) |
-| `agreementHashMismatch` | An offer's `references` don't match the hosted text | false | `{ "offer": index }` |
+| `agreementHashMismatch` | An offer's `references` don't match the hosted text, or carry no verifiable digest | false | `{ "offer": index }` |
+| `untrustedRoster` | An offer references a roster the entity doesn't trust | false | `{ "offer": index, "trustedRosters": [urls] }` |
 | `unknownCode` | An offer's code isn't recognized | false | `{ "offer": index, "code": … }` |
 | `invalidOfferSignature` | A person's signature fails, or `ids` doesn't name both parties | false | `{ "offer": index }` |
 | `unknownScope` | `scope` isn't offered | false | `{ "scopes": [ids] }` |
