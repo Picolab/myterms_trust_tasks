@@ -116,10 +116,21 @@ The person's agent learns which MyTerms agreements the entity will accept: overa
       "type": "relationship",
       "format": "ranked",
       "agreements": [
-        { "type": "relationship", "code": "sd-base", "rank": 1, "jsonUrl": "https://<roster>/r/sd-base/<hash>.json" },
-        { "type": "relationship", "code": "sd-base-a", "rank": 2, "jsonUrl": "https://<roster>/r/sd-base-a/<hash>.json" }
+        { "type": "relationship", "code": "sd-base-dp", "rank": 1,
+          "references": [{ "url": "https://<roster>/agreements/sd-base-dp/v1", "digestMultibase": "uEiB…", "role": "agreement" }] },
+        { "type": "relationship", "code": "sd-base", "rank": 2,
+          "references": [{ "url": "https://<roster>/agreements/sd-base/v1", "digestMultibase": "uEiD…", "role": "agreement" }] }
+      ]
+    }, {
+      "type": "pdc",
+      "format": "multiple",
+      "agreements": [
+        { "type": "pdc", "code": "pdc-ai", "requirement": "optional",
+          "references": [{ "url": "https://<roster>/agreements/pdc-ai/v1", "digestMultibase": "uEiC…", "role": "agreement" }] }
       ]
     }]
   }
 }
 ```
+
+In this example the entity ranks `sd-base-dp` as more restrictive for itself than `sd-base` (it adds a data-portability obligation). Ranks are the entity's judgment; the codes themselves carry no order.

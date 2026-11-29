@@ -39,13 +39,15 @@ Normative references to draft-curtis-myterms-02, pinned. Published as a Trust Ta
 | Artifact | From MCNP | Used for |
 |---|---|---|
 | Agreement types | Relationship, Personal Data Contribution (PDC), Legal | Typing offers and records |
-| Codes and ordering | `SD-BASE` … `SD-BASE-ATP3` (levels 1–5); `pdc-*` codes | Identifying agreements; ranked comparison |
-| Hosted agreement texts | Markdown with content hash in the URL; generated HTML; machine-readable JSON | `references` in records; tamper evidence |
+| Codes | Whatever the roster publishes. MCNP's Table 1 (`SD-BASE` … `SD-BASE-ATP3`) is an example; the pilot set at myterms.info is `SD-BASE`, `SD-BASE-DP`, `PDC-AI`, `PDC-GOOD`, `PDC-INTENT`. No inherent order | Identifying agreements |
+| Hosted agreement texts | MCNP: Markdown with content hash in the URL. Relaxed here: any stable URL plus a digest carried with the reference | `references` in records; tamper evidence |
 | Agreement record | `version`, `references`, `agreementId`, `created`, `ids`, `permitted`, `prohibited`, `validRoles` | The thing that gets signed |
 | Signed record | The record plus signatures (`version`, `id`, `signedOn`, `type: "JWS/JCS"`, `jws`) and public keys. We use MCNP's `signatures` array form so a record can carry both parties' signatures | Person's signature and entity's countersignature |
 | Attestation levels | Level 2 (JWS over JCS, EdDSA) required; level 3 (zero-knowledge audit record) optional | Level 1 (checkbox) doesn't apply between agents |
 | Capability delegation | DID `capabilityDelegation` of type `myterms` | An always-on agent (VTA, pico) signing for the person |
 | Group formats | ranked, multiple, hidden, with MCNP's rank semantics | Structuring offerings and proffers |
+
+**Roster flexibility.** How the MyTerms roster is published is still open (November 2026): the MyTerms site lists the pilot agreements and describes plain-language, machine-readable and legal formats, but no hosting format or hashes. The component therefore builds in no code list and no code ordering, accepts any stable URL plus digest, and treats which rosters to trust as configuration. See [mcnp-artifacts](../specs/mcnp-artifacts.md#roster-assumptions-deliberately-loose).
 
 What we don't take: `.well-known/myterms-configuration`, the `/agreements`, `/prefs` and `/agreements/signed` endpoints, the `X-MyTerms-Agreements` header, on-demand and continuous modes, and HTTP status codes.
 
@@ -84,7 +86,7 @@ The core task. It implements 7012 directly: the first party points to a set of a
 
 **Why pre-sign each offer:** the entity can then complete the agreement by countersigning, in one round trip. Unchosen offers stay invalid, because each names the entity in `ids` and the entity never signed them.
 
-**Choosing:** the entity accepts **one** offer that meets its requirements. For ranked Relationship agreements, MCNP's rank semantics define what "meets" means (the person's set is an upper bound on permissiveness; the entity's requirement is a lower bound). Which qualifying offer to accept is the entity's choice, as in 7012. The spec RECOMMENDS the least permissive offer that meets the entity's needs (data minimization). Note this differs from MCNP's HTTP negotiation, which signs the most permissive mutual agreement.
+**Choosing:** the entity accepts **one** offer that meets its requirements. Where the entity's offerings rank the agreements, MCNP's rank semantics define what "meets" means, using the ranks the entity assigned (codes themselves have no order). Which qualifying offer to accept is the entity's choice, as in 7012. Where qualifying offers are ranked, the spec RECOMMENDS the lowest-ranked one: the one the entity ranked most restrictive for itself (data minimization). Note this differs from MCNP's HTTP negotiation, which signs the most permissive mutual agreement.
 
 **Success response (`#response`):** the accepted signed record **with the entity's countersignature added**. Declared as **outcome evidence** (framework item 20):
 
@@ -170,11 +172,11 @@ This makes "both sides keep the record" checkable: either party can compare its 
 
 ## 8. Open questions
 
-- Where is the live roster, with hashed Markdown and JSON in MCNP's format? Without it there's nothing real to reference.
+- How will the roster be published: stable versioned URLs, and which machine-readable format? (Open in MyTerms as of November 2026; the component is deliberately loose until it's settled.)
 - How does a signed record **instance** relate to the roster's machine-readable agreement? (Copy `permitted`/`prohibited` from the roster JSON and reference it by hash? Confirm against MCNP's intent.)
 - MCNP shows one `signature` on submission and a `signatures` array on retrieval; is the array form right for countersigned records?
-- Should the spec RECOMMEND the least permissive qualifying offer (§3.2), or leave the choice entirely to the entity?
-- Are `pdc-*` codes ordered the way Relationship codes are?
+- Should the spec RECOMMEND the lowest-ranked qualifying offer (§3.2), or leave the choice entirely to the entity?
+- Is MCNP's Table 1 meant to be aligned with the roster's actual agreements?
 - How should `scope` identifiers be defined: free-form per entity, or a small shared vocabulary (e.g. DPV purposes)?
 - Does a pinned shared schema component for MCNP artifacts need the MCNP author's agreement, or is a normative reference to the draft enough?
 - When the entity terminates, should the task carry anything about data already collected, or is that left entirely to the agreement's text?

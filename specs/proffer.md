@@ -38,7 +38,7 @@ A MyTerms agreement between a person (first party) and an entity (second party).
 
 1. **Offers.** Each offer carries the person's signed record for one acceptable agreement, built from the roster's machine-readable agreement, with **both parties' DIDs in `ids`** (the issuer's and the recipient's, or their controllers').
 2. **Pre-signing is safe.** Because the entity's DID is in each record's `ids`, no offer is a valid agreement until the entity signs it (component validity rule 1). Unchosen offers never become agreements.
-3. **Choosing.** The entity accepts exactly one offer that meets its requirements for the given scope. For ranked groups, MCNP's rank semantics apply. The choice among qualifying offers is the entity's. The entity SHOULD accept the **least permissive** qualifying offer (data minimization). (MCNP's HTTP negotiation instead signs the most permissive mutual agreement.)
+3. **Choosing.** The entity accepts exactly one offer that meets its requirements for the given scope. Codes have no inherent order; where the entity's offerings put the offered agreements in a ranked group, MCNP's rank semantics apply to the ranks the entity assigned. The choice among qualifying offers is the entity's. Where qualifying offers are ranked, the entity SHOULD accept the **lowest-ranked** one, i.e. the one it ranked most restrictive for itself (data minimization). (MCNP's HTTP negotiation instead signs the most permissive mutual agreement.)
 4. **Countersigning.** The entity adds its signature entry to the accepted record. The response carries that record, now valid.
 5. **Scope.** With `scope`, the agreement applies to that activity only, in addition to (and never loosening) the relationship agreement. Agreement types other than `pdc` SHOULD NOT carry a scope.
 6. **Replacement.** With `replaces`, a successful proffer also terminates the named agreement, effective when the new one is countersigned. If the proffer fails, the old agreement stands.
@@ -48,7 +48,7 @@ A MyTerms agreement between a person (first party) and an entity (second party).
 ## Consumer checks (entity), in order
 
 1. Framework checks: envelope, `type`, `recipient` is the consumer, proof, freshness, duplicate `id`.
-2. Each offer: `code` known; record's `references` resolve and match their hashes; `ids` names both parties; person's signature verifies under a verification method of the issuer (or a `myterms` capability delegation).
+2. Each offer: `code` known (compared case-insensitively); every entry in the record's `references` comes from a trusted roster, resolves, and matches its digest (component validity rules 3–4); `ids` names both parties; person's signature verifies under a verification method of the issuer (or a `myterms` capability delegation).
 3. `scope` (if any) is offered; `replaces` (if any) names an agreement the consumer holds with the issuer.
 4. Choose; countersign; record; respond.
 
@@ -166,13 +166,11 @@ Request (abbreviated):
       "signedRecord": {
         "agreement": {
           "version": 1,
-          "references": ["https://<roster>/r/sd-base/<hash>.md"],
+          "code": "sd-base",
+          "references": [{ "url": "https://<roster>/agreements/sd-base/v1", "digestMultibase": "uEiD…", "role": "agreement" }],
           "agreementId": "3c1d…",
           "created": 1764350100000,
-          "ids": ["did:peer:4…alice-org", "did:peer:4…org-alice"],
-          "permitted": ["service-delivery"],
-          "prohibited": ["analytics", "tracking", "profiling", "third-party-sharing"],
-          "validRoles": ["entity", "user"]
+          "ids": ["did:peer:4…alice-org", "did:peer:4…org-alice"]
         },
         "signatures": [{
           "signer": "did:peer:4…alice-org",
